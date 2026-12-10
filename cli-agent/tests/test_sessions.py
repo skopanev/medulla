@@ -28,10 +28,18 @@ def test_claude_continues_by_flag(tmp_path):
 
 
 def test_codex_continues_by_subcommand(tmp_path):
-    """`codex exec resume <id>` — the word follows exec, and the sandbox flag must
-    still land on exec, not be pushed behind the id where it reads as a prompt."""
+    """`codex exec resume <id>` — the word follows exec, and the sandbox flag lands on
+    exec, BEFORE that word.
+
+    This test asked for exactly that in its own docstring and pinned the opposite:
+    `argv[:4] == [codex, exec, resume, id]` leaves the flag only one place to go, which
+    is behind the id. `codex exec resume` declares no -s, so it exits 2 there, before
+    the model runs. Every read-only lane with a session died on its second turn while
+    this pin stood, and the words above said why.
+    """
     argv = _build("codex", tmp_path, resume="01a02ec7-d08d").argv
-    assert argv[:4] == ["codex", "exec", "resume", "01a02ec7-d08d"]
+    assert argv[:3] == ["codex", "exec", "--dangerously-bypass-approvals-and-sandbox"]
+    assert argv[3:5] == ["resume", "01a02ec7-d08d"]
     assert "--json" in argv and "--skip-git-repo-check" in argv
     assert "resume" not in _build("codex", tmp_path).argv
 

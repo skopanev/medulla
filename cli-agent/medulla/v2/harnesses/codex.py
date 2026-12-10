@@ -38,12 +38,22 @@ class CodexAdapter(HarnessAdapter):
         # `codex exec resume <id>` is a SUBCOMMAND, not a flag: the id follows it and
         # the prompt still rides stdin. Building it as `exec --json ... resume <id>`
         # would be parsed as a prompt, so the resume word goes in right after exec.
-        argv = [bin_, "exec", *(["resume", resume] if resume else []),
+        #
+        # THE SANDBOX FLAG BELONGS TO `exec`, SO IT GOES BEFORE THE SUBCOMMAND WORD.
+        # `resume` re-declares only a part of its parent's options: --json,
+        # --skip-git-repo-check, -c, -m and the bypass flag are there, -s is NOT.
+        # A `-s read-only` placed after `resume <id>` is an unknown option, so codex
+        # exits 2 before the model runs. The first turn of a read-only lane worked and
+        # every turn after it died, which reads as a session defect and is not one.
+        # Measured on codex-cli 0.170.0, and again on 0.172.0 as a pair against one
+        # CLI: the flag after `resume <id>` exits 2, the flag before it exits 0 and
+        # keeps the same thread_id, and the second turn remembers the first. The danger
+        # default hid it: that flag IS in the resume list, so only a read-only lane
+        # that resumes ever met the fault.
+        sandbox = (["-s", "read-only"] if ro
+                   else ["--dangerously-bypass-approvals-and-sandbox"])
+        argv = [bin_, "exec", *sandbox, *(["resume", resume] if resume else []),
                 "--json", "--skip-git-repo-check"]
-        at = 4 if resume else 2
-        argv.insert(at, "-s" if ro else "--dangerously-bypass-approvals-and-sandbox")
-        if ro:
-            argv.insert(at + 1, "read-only")
         if spec.model:
             argv += ["-c", f'model="{spec.model}"']
         if spec.effort:

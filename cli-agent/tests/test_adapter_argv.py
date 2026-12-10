@@ -209,3 +209,36 @@ def test_unknown_harness_is_e_harness():
     assert exc.value.code == "E_HARNESS"
 
 
+def test_codex_resume_puts_the_sandbox_flag_before_the_subcommand(tmp_path):
+    """`codex exec resume` re-declares only a part of its parent's options, and -s is
+    not among them. A sandbox flag after `resume <id>` is an unknown option, so codex
+    exits 2 before the model runs. The first turn of a read-only lane worked and every
+    later turn died — the shape of a broken session, which it was not. Measured on
+    codex-cli 0.170.0: `exec resume --help` lists --json, --skip-git-repo-check, -c, -m
+    and the bypass flag, and no -s."""
+    a = H.CodexAdapter.__new__(H.CodexAdapter)
+    inv = a.build(AgentSpec(harness="codex", sandbox="read-only"),
+                  tmp_path / "p.md", "P", 60, resume="thread-1")
+    assert inv.argv[:5] == ["codex", "exec", "-s", "read-only", "resume"]
+    assert inv.argv[5] == "thread-1"
+    after = inv.argv[inv.argv.index("resume"):]
+    assert "-s" not in after, "an exec-only flag after the subcommand word is rc=2"
+
+
+def test_codex_danger_default_also_leads_the_subcommand(tmp_path):
+    """The bypass flag IS in the resume list, which is why the default path never met
+    the fault. It leads the subcommand anyway: one order for both sandboxes, so the
+    next option that only exec declares cannot reintroduce the defect."""
+    a = H.CodexAdapter.__new__(H.CodexAdapter)
+    inv = a.build(AgentSpec(harness="codex"), tmp_path / "p.md", "P", 60, resume="t2")
+    assert inv.argv[:4] == ["codex", "exec",
+                            "--dangerously-bypass-approvals-and-sandbox", "resume"]
+
+
+def test_codex_first_turn_argv_is_unchanged(tmp_path):
+    """A fix for the second turn must not move the first one."""
+    a = H.CodexAdapter.__new__(H.CodexAdapter)
+    inv = a.build(AgentSpec(harness="codex", sandbox="read-only"),
+                  tmp_path / "p.md", "P", 60)
+    assert inv.argv[:6] == ["codex", "exec", "-s", "read-only",
+                            "--json", "--skip-git-repo-check"]
