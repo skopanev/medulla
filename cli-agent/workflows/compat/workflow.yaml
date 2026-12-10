@@ -65,7 +65,13 @@ nodes:
   review:
     agent:
       harness: agy
-      model: gemini-3.8-flash-medium
+      # A MODEL NAME IS A LIVE FACT, NOT A CONSTANT. agy drops a generation when the
+      # next one lands: gemini-3.8-flash-medium left the list, agy answered with the
+      # names it does have, rc=1, and the gate reported COULD NOT CHECK. That stops
+      # every push in the repo, because a check that could not run is not a pass.
+      # So the name here must be one that `agy models` prints today. Verified live
+      # before this change.
+      model: gemini-4-neon-high
     timeout: 420
     prompt: |
       {{file:prompts/compat.md}}
