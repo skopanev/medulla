@@ -321,7 +321,7 @@ nodes:
       - {slug: deepseek, harness: opencode,  model: alibaba-token-plan/deepseek-v4-pro-0813, effort: max}
       - {slug: gpt5,   harness: codex,       model: gpt-5.6-sol,             effort: high}
       - {slug: sonnet, harness: claude-code, model: claude-sonnet-5}
-      - {slug: gemini, harness: agy,         model: "Gemini 3.1 Pro (High)"}
+      - {slug: gemini, harness: agy,         model: "Gemini 4 Neon (High)"}
     max_parallel: all
     # Majority, unchanged: 3 of 4 is still a majority because 2 of 4 is a tie.
     # qwen3.8-max was removed from the roster on 2026-09-09 by the owner, on

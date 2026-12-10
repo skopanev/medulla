@@ -99,7 +99,7 @@ def test_codex_user_args_come_last(tmp_path):
 
 def test_agy_flags_and_stdin_prompt(tmp_path):
     a = H.AgyAdapter.__new__(H.AgyAdapter)
-    inv = a.build(AgentSpec(harness="agy", model="gemini-3.1-pro",
+    inv = a.build(AgentSpec(harness="agy", model="gemini-4-neon",
                             args=["--add-dir", "/x"]),
                   tmp_path / "p.md", "THE PROMPT", 120)
     # The prompt rides stdin now. --print is gone, and with it the trap that it
@@ -111,7 +111,7 @@ def test_agy_flags_and_stdin_prompt(tmp_path):
     assert "THE PROMPT" not in " ".join(inv.argv)
     assert _json.loads(inv.stdin)["message"]["content"][0]["text"] == "THE PROMPT"
     assert "--add-dir" in inv.argv                 # author flags still travel
-    assert "Gemini 3.1 Pro (High)" in inv.argv     # alias resolved
+    assert "Gemini 4 Neon (High)" in inv.argv      # alias resolved
     assert "--print-timeout" in inv.argv and "420s" in inv.argv
 
 

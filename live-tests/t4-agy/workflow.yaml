@@ -3,7 +3,7 @@ start: go
 timeout: 400
 nodes:
   go:
-    agent: {harness: agy, model: "Gemini 3.5 Flash (Medium)"}
+    agent: {harness: agy, model: "Gemini 4 Neon (Low)"}
     prompt: |
       Create a file named t4.txt in the current directory containing exactly
       the word: delta

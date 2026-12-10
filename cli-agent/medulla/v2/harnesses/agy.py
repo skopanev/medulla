@@ -17,13 +17,19 @@ from ..harness_base import (
 _AGY_SETTINGS = "~/.gemini/antigravity-cli/settings.json"
 
 # convenience slugs -> exact `agy models` names (effort lives in the suffix)
+# EVERY NAME HERE MUST BE ONE agy PRINTS TODAY. The six names before these pointed
+# at Gemini 3.5 Flash and Gemini 3.1 Pro, and agy had dropped both generations. An
+# unknown model passes through verbatim, so the step died with agy answering by
+# printing the list it does have. A map of dead names is worse than no map at all:
+# it reads as a supported set and it resolves a live-looking slug into a refusal.
+#
+# agy also accepts its own slug, so a workflow can write gemini-4-neon-high and
+# needs no entry here. These three are only the family shortcut, and each resolves
+# to the High tier of its family. Each was verified live before it was written down.
 AGY_MODEL_ALIASES = {
-    "gemini-3.5-flash": "Gemini 3.5 Flash (Medium)",
-    "gemini-3.5-flash-low": "Gemini 3.5 Flash (Low)",
-    "gemini-3.5-flash-high": "Gemini 3.5 Flash (High)",
-    "gemini-3.1-pro": "Gemini 3.1 Pro (High)",
-    "gemini-3.1-pro-low": "Gemini 3.1 Pro (Low)",
-    "gemini-3.1-pro-high": "Gemini 3.1 Pro (High)",
+    "gemini-4-neon": "Gemini 4 Neon (High)",
+    "gemini-4-carbon": "Gemini 4 Carbon (High)",
+    "gemini-4-hydrogen": "Gemini 4 Hydrogen (High)",
 }
 
 

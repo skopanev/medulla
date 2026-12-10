@@ -332,7 +332,7 @@ nodes:
     inputs:
       - {slug: gpt5,   harness: codex,       model: gpt-5.5, effort: xhigh}
       - {slug: sonnet, harness: claude-code, model: sonnet}
-      - {slug: gem,    harness: agy,         model: "Gemini 3.1 Pro (High)"}
+      - {slug: gem,    harness: agy,         model: "Gemini 4 Neon (High)"}
     max_parallel: all
     min_success: 1
     agent: {harness: "{{input.harness}}", model: "{{input.model}}", effort: "{{input.effort:-}}"}

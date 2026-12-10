@@ -49,7 +49,7 @@ start: p
 nodes:
   p:
     inputs:
-      - {slug: gemini, harness: agy, model: "Gemini 3.1 Pro (High)"}
+      - {slug: gemini, harness: agy, model: "Gemini 4 Neon (High)"}
     agent: {harness: "{{input.harness}}"}
     prompt: "hi"
     on_signal: {__done__: __exit_ok__}

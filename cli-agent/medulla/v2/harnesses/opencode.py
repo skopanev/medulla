@@ -104,16 +104,4 @@ class OpenCodeAdapter(HarnessAdapter):
         return "" if saw_json else plain_text_signal_filter(stdout)
 
 
-_AGY_SETTINGS = "~/.gemini/antigravity-cli/settings.json"
-
-# convenience slugs -> exact `agy models` names (effort lives in the suffix)
-AGY_MODEL_ALIASES = {
-    "gemini-3.5-flash": "Gemini 3.5 Flash (Medium)",
-    "gemini-3.5-flash-low": "Gemini 3.5 Flash (Low)",
-    "gemini-3.5-flash-high": "Gemini 3.5 Flash (High)",
-    "gemini-3.1-pro": "Gemini 3.1 Pro (High)",
-    "gemini-3.1-pro-low": "Gemini 3.1 Pro (Low)",
-    "gemini-3.1-pro-high": "Gemini 3.1 Pro (High)",
-}
-
 
