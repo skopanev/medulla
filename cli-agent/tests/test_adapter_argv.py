@@ -84,7 +84,6 @@ def test_codex_argv_stdin_and_effort(tmp_path):
     assert inv.stdin == "BIG PROMPT"               # stdin delivery, not argv/@file
     assert "-c" in inv.argv and 'model="gpt-5.5"' in inv.argv
     assert "model_reasoning_effort=xhigh" in inv.argv
-    assert f"stream_idle_timeout_ms={(900 + 300) * 1000}" in inv.argv
     assert "--dangerously-bypass-approvals-and-sandbox" in inv.argv
     assert "--full-auto" not in inv.argv           # deprecated AND sandboxed
 

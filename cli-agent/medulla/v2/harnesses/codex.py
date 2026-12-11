@@ -6,7 +6,6 @@ import shutil
 
 from ..errors import E_HARNESS, EngineCrash
 from ..harness_base import (
-    INNER_SLACK_S,
     HarnessAdapter,
     Invoke,
     _read_only,
@@ -30,7 +29,6 @@ class CodexAdapter(HarnessAdapter):
 
     def build(self, spec, prompt_file, prompt_text, timeout_s, resume=None):
         bin_ = "codex"
-        inner_ms = (int(timeout_s) + INNER_SLACK_S) * 1000
         # sandbox: codex has native modes, so this maps exactly. The historical
         # default stays `danger` — the container IS the sandbox for most workflows,
         # and tightening it silently would break every existing one.
@@ -58,7 +56,6 @@ class CodexAdapter(HarnessAdapter):
             argv += ["-c", f'model="{spec.model}"']
         if spec.effort:
             argv += ["-c", f"model_reasoning_effort={spec.effort}"]
-        argv += ["-c", f"stream_idle_timeout_ms={inner_ms}"]
         argv += spec.args                        # last -c wins: authors can override
         # stdin carries the COMPLETE prompt (no "Execute." prefix needed — that was
         # v1's convention for @file references); no ARG_MAX, no @-expansion coupling
