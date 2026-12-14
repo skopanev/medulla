@@ -300,27 +300,30 @@ nodes:
 
   panel:
     inputs:
-      # SEAT FOUR, TEMPORARILY DEEPSEEK. zai-coding-plan answers 429 "Weekly/Monthly
-      # Limit Exhausted, resets 2026-09-13 10:00" to every request, so glm5 has been
-      # refusing before the body since the 10th and the panel has been running three
-      # seats against a threshold of three — no margin, and any format slip costs the
-      # round. Measured, not assumed: a live ping to glm-5.3 returns 429 while
-      # deepseek-v4-pro-0813 returns 200.
+      # FOUR SEATS, FOUR ACCOUNTS. Never put two seats on one account: one exhausted
+      # quota takes both, and independence is the whole point of a panel. agy offers
+      # Claude Opus 5.5 as well, so the opus seat goes through claude-code. Routed
+      # through agy it would share an account with the gemini seat, and then one
+      # outage would cost two of the four reviews at once.
       #
-      # WHY DEEPSEEK AND NOT THE OBVIOUS SUBSTITUTES. A second zai account would be
-      # rotating identities to evade a vendor limit — refused. Another model on agy or
-      # claude-code would put two seats on one account, so one exhausted quota would
-      # take both, and independence is the point of a panel. qwen3.8-max is not a
-      # candidate either: the owner removed it on measurement (three first-attempt
-      # timeouts in three runs, 100%/94%/100% of the budget, one review delivered).
-      # alibaba-token-plan is an account no other seat uses, and deepseek is a vendor
-      # no other seat uses.
+      # A MODEL NAME IS A LIVE FACT, NOT A CONSTANT. Each name here was checked
+      # against the CLI's own list before it was written down: `opencode models`
+      # prints zai-coding-plan/glm-5.4, and `agy models` prints Gemini 4 Neon (High).
+      # codex refuses to list its models without a terminal, so gpt-6.3-astra came
+      # from the CLI's own configuration file, and a second source confirmed it.
       #
-      # REVERT ON 2026-09-13: put glm5 back once the quota resets, unless deepseek has
-      # by then earned the seat on its own numbers.
-      - {slug: deepseek, harness: opencode,  model: alibaba-token-plan/deepseek-v4-pro-0813, effort: max}
-      - {slug: gpt5,   harness: codex,       model: gpt-5.6-sol,             effort: high}
-      - {slug: sonnet, harness: claude-code, model: claude-sonnet-5}
+      # THE SLUG NAMES THE REVIEW FILE, so it must stay true to the family it holds.
+      # `sonnet.md` holding an opus review is the same stale-name hazard this file
+      # warns about further down. The slug tracks the family, never the exact
+      # version: glm5 already carried 5.2, 5.3 and now 5.4.
+      #
+      # THE ZAI SEAT IS BACK. It left on 2026-09-10, because the plan answered 429
+      # "Weekly/Monthly Limit Exhausted" to every request, and deepseek-v4-pro-0813
+      # held the seat until the quota reset. This file carried a revert note for
+      # 2026-09-13, and the revert is now done.
+      - {slug: glm5,   harness: opencode,    model: zai-coding-plan/glm-5.4, effort: max}
+      - {slug: gpt6,   harness: codex,       model: gpt-6.3-astra,           effort: high}
+      - {slug: opus,   harness: claude-code, model: claude-opus-5-5,         effort: high}
       - {slug: gemini, harness: agy,         model: "Gemini 4 Neon (High)"}
     max_parallel: all
     # Majority, unchanged: 3 of 4 is still a majority because 2 of 4 is a tie.
