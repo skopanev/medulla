@@ -207,3 +207,39 @@ def test_a_workflow_given_as_a_path_is_labelled_by_NAME(monkeypatch):
         "medulla.workflow"] == "spar"
     assert run_labels("/home/me/.medulla/workflows/spar", None, None)[
         "medulla.workflow"] == "spar"
+
+
+def test_a_kept_session_container_carries_the_same_labels(monkeypatch):
+    """The long-lived container is the one an operator most wants to find, and it was
+    the only one the documented filter missed: the kept path built its argv without
+    labels and added just the two session ones, so
+    `docker ps --filter label=medulla.workspace=<project>` skipped it."""
+    import sys as _s
+    from pathlib import Path as _P
+    _s.path.insert(0, str(_P(__file__).resolve().parent.parent / "scripts"))
+    from dockerlib import session_run
+
+    started = []
+
+    class _R:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    class _Proc:
+        returncode = 0
+        def wait(self): return 0
+
+    monkeypatch.setattr(session_run.keep, "sweep_stale", lambda *a, **k: 0)
+    monkeypatch.setattr(session_run.keep, "is_running", lambda name: False)
+    monkeypatch.setattr(session_run.keep, "remove", lambda name: None)
+    monkeypatch.setattr(session_run, "_wait_ready", lambda name, **k: True)
+    monkeypatch.setattr(session_run.subprocess, "run",
+                        lambda cmd, **kw: started.append(cmd) or _R())
+    monkeypatch.setattr(session_run.subprocess, "Popen", lambda cmd, **kw: _Proc())
+
+    session_run._run_kept("img:1", [], ["-w", "spar"], None, "2026-12-15_10-00-00", "spar")
+    joined = " ".join(started[0])
+    assert "medulla.workflow=spar" in joined
+    assert "medulla.run_dir_name=2026-12-15_10-00-00" in joined
+    assert "medulla.session-owner=" in joined        # the session labels stay

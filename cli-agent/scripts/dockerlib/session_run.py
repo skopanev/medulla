@@ -13,16 +13,18 @@ import time
 import uuid
 
 from dockerlib import box, keep
+from dockerlib import limits as dockerlimits
 from dockerlib import paths as dockerpaths
 from dockerlib.process import (
     build_run_command,
     docker_client_env,
     forwarded_env_values,
     interactive_stdio,
+    run_labels,
 )
 
 
-def _run_kept(image, volumes, args, runs_under, run_dir_name):
+def _run_kept(image, volumes, args, runs_under, run_dir_name, workflow=None):
     """The session path: an IDLE container, entered once the entrypoint has finished.
 
     The first version started the container with the workflow as its command and then
@@ -52,8 +54,13 @@ def _run_kept(image, volumes, args, runs_under, run_dir_name):
         # `sleep infinity` as the command: the entrypoint still runs (tini execs it),
         # upgrades medulla, writes the marker, and only then hands over to the idle
         # process. No caller credentials or workflow code run here.
+        # The SAME labels an ordinary lane gets. Without them a kept container answered
+        # only to the two session labels, so `docker ps --filter label=medulla.workspace`
+        # — the documented way to find this project's lanes — skipped exactly the
+        # long-lived one, which is the container an operator most wants to find.
         cmd = build_run_command(
             image, volumes, ["--version"], name, forward_env=False,
+            labels=run_labels(workflow, run_dir_name, runs_under),
         )
         cmd = [c for c in cmd if c not in ("--rm", "-i", "-t")]
         at = cmd.index("--name")
@@ -79,6 +86,9 @@ def _run_kept(image, volumes, args, runs_under, run_dir_name):
         else:
             print(f"[medulla] session container {name} starting", file=sys.stderr)
     else:
+        # Its caps were fixed when it started, and nothing in its name depends on them.
+        # Reusing it under a cap nobody asked for is the silent case; refuse instead.
+        dockerlimits.assert_reuse_matches(name)
         print(f"[medulla] reusing session container {name}", file=sys.stderr)
 
     # EVERY caller waits, not just the one that created it. Waiting only in the create

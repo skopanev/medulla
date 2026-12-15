@@ -16,6 +16,7 @@ from pathlib import Path
 
 from dockerlib import box
 from dockerlib import env as dockerenv
+from dockerlib import limits as dockerlimits
 from dockerlib import paths as dockerpaths
 
 
@@ -136,6 +137,7 @@ def build_run_command(image, volumes, args, container_name: str,
                       forward_env: bool = True,
                       labels: dict | None = None) -> list[str]:
     cmd = ["docker", "run", "--init", "--rm", "--name", container_name]
+    cmd.extend(dockerlimits.resource_limit_args())   # host-only knobs, never forwarded
     for key, value in (labels or {}).items():
         cmd.extend(["--label", f"{key}={value}"])
     if sys.stdin.isatty():
@@ -192,13 +194,16 @@ def run_docker(image, volumes, args, runs_under: str | None = None,
     so the container is reused across nested runs and removed at the end of the
     pipeline rather than by --rm — a conversation lives in the CLI's own state inside
     $HOME, and a fresh container is a fresh conversation whatever id we hand it."""
+    # Before anything starts: a cap the daemon cannot enforce would be a WARNING
+    # from docker and an uncapped lane, which is the failure the knobs exist to stop.
+    dockerlimits.assert_daemon_supports()
     volumes, args = box.prepare(image, volumes, args)
     if keep_session:
         # local: session_run imports build_run_command from here, and a top-level
         # import either way closes the cycle — importing session_run first (a test
         # does) then fails on a half-built module
         from dockerlib.session_run import _run_kept
-        return _run_kept(image, volumes, args, runs_under, run_dir_name)
+        return _run_kept(image, volumes, args, runs_under, run_dir_name, workflow)
     # NAME THE CONTAINER AFTER ITS RUN. A random uuid made every panel on the machine
     # indistinguishable: `docker ps --filter name=^medulla-` answered for ALL of them,
     # so a wait could not tell its own round's death from a stranger's life, and a kill
